@@ -1,0 +1,7 @@
+This site includes these open source libraries.
+
+Mediabunny, @mediabunny/ac3, @mediabunny/aac-encoder (MPL-2.0): https://github.com/Vanilagy/mediabunny
+The AC-3 and AAC codecs come from FFmpeg (LGPL-2.1-or-later): https://ffmpeg.org
+zip.js (BSD-3-Clause): https://github.com/gildas-lormeau/zip.js
+frappe-ui (MIT): https://github.com/frappe/frappe-ui
+Vue (MIT): https://github.com/vuejs/core
