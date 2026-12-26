@@ -42,7 +42,6 @@ try {
   await page.locator('input[type=file]').setInputFiles(join(folder, 'card.zip'))
   await page.getByRole('button', { name: 'Convert' }).click()
   await page.getByText(/^(Done|Failed)$/).waitFor({ timeout: 120000 })
-  await page.screenshot({ path: join(folder, 'app.png') })
   assert.equal(await page.getByText(/^(Done|Failed)$/).innerText(), 'Done')
 
   const downloading = page.waitForEvent('download')
@@ -56,6 +55,19 @@ try {
   assert.deepEqual(probe.streams.map((stream) => stream.codec_name).sort(), ['aac', 'h264'])
   assert.ok(Math.abs(probe.format.duration - 4) < 0.2, `duration ${probe.format.duration}`)
   ffmpeg('-i', result, '-f', 'null', '-')
+
+  // A second clip with the same name, so the ZIP has to number one of them.
+  await page.locator('input[type=file]').setInputFiles(sample)
+  await page.getByRole('button', { name: 'Convert' }).click()
+  const downloadAll = page.getByRole('button', { name: 'Download all' })
+  await downloadAll.waitFor({ timeout: 120000 })
+  await page.screenshot({ path: join(folder, 'app.png') })
+  const zipping = page.waitForEvent('download')
+  await downloadAll.click()
+  const archive = join(folder, 'rewrap.zip')
+  await (await zipping).saveAs(archive)
+  const names = execFileSync('unzip', ['-Z1', archive]).toString().trim().split('\n')
+  assert.deepEqual(names, ['00000.mp4', '00000 (2).mp4'])
 
   // The folder path, with the browser's private file system as the folder.
   const folderPage = await browser.newPage()

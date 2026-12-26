@@ -1,8 +1,11 @@
 <script setup>
 import { Badge, Button, ErrorMessage, Progress } from 'frappe-ui'
 import { List, ListCell, ListRow, ListRows } from 'frappe-ui/list'
+import { computed, ref } from 'vue'
+import { downloadFile } from '../output/downloadFile.js'
+import { zipOutputs } from '../output/zipOutputs.js'
 
-defineProps({ clips: { type: Array, required: true } })
+const props = defineProps({ clips: { type: Array, required: true } })
 
 const badges = {
   queued: { theme: 'gray', label: 'Queued' },
@@ -16,13 +19,36 @@ const columns = {
 }
 const getSize = (clip) => `${(clip.size / 1024 ** 2).toFixed(1)} MB`
 
-// Button opens `href` in a new tab, so start the download here.
-function download({ output }) {
-  Object.assign(document.createElement('a'), { href: output.url, download: output.name }).click()
+const outputs = computed(() => props.clips.map((clip) => clip.output).filter((output) => output?.url))
+const isZipping = ref(false)
+const error = ref('')
+
+async function downloadAll() {
+  isZipping.value = true
+  error.value = ''
+  try {
+    const url = URL.createObjectURL(await zipOutputs(outputs.value))
+    downloadFile(url, 'rewrap.zip')
+    // Safari reads the URL after the click returns, so release it later.
+    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+  } catch (reason) {
+    error.value = `ZIP failed: ${reason.message}`
+  } finally {
+    isZipping.value = false
+  }
 }
 </script>
 
 <template>
+  <div v-if="outputs.length > 1" class="flex justify-end">
+    <Button
+      label="Download all"
+      icon-left="lucide-download"
+      :loading="isZipping"
+      @click="downloadAll"
+    />
+  </div>
+  <ErrorMessage :message="error" />
   <List :columns="columns">
     <ListRows :items="clips" row-key="key" v-slot="{ item: clip, value }">
       <ListRow :value="value" class="py-2.5">
@@ -45,7 +71,7 @@ function download({ output }) {
             icon="lucide-download"
             label="Download"
             tooltip="Download"
-            @click="download(clip)"
+            @click="downloadFile(clip.output.url, clip.output.name)"
           />
         </ListCell>
       </ListRow>

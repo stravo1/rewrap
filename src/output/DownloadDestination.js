@@ -6,6 +6,6 @@ export class DownloadDestination {
     const target = new BufferTarget()
     await write({ target, fastStart: 'in-memory' })
     const blob = new Blob([target.buffer], { type: 'video/mp4' })
-    return { name, url: URL.createObjectURL(blob) }
+    return { name, blob, url: URL.createObjectURL(blob) }
   }
 }
