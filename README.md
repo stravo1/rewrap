@@ -13,3 +13,5 @@ pnpm test:e2e   # needs ffmpeg and Chrome
 ```
 
 Chrome and Edge save to a folder. Other browsers hold each MP4 in memory until you download it.
+
+A push to `main` runs the tests and deploys to GitHub Pages.
