@@ -37,6 +37,8 @@ try {
   // A radius class that Espresso does not define gives square corners.
   const dropArea = page.locator('.border-dashed')
   assert.equal(await dropArea.evaluate((node) => getComputedStyle(node).borderRadius), '12px')
+  // iPadOS greys out MTS files when the picker has a type filter.
+  assert.equal(await page.locator('input[type=file]').getAttribute('accept'), null)
   await page.locator('input[type=file]').setInputFiles(join(folder, 'card.zip'))
   await page.getByRole('button', { name: 'Convert' }).click()
   await page.getByText(/^(Done|Failed)$/).waitFor({ timeout: 120000 })

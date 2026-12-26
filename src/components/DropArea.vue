@@ -28,7 +28,6 @@ function add(files) {
       type="file"
       class="hidden"
       multiple
-      accept=".mts,.m2ts,.zip"
       @change="add($event.target.files)"
     />
   </div>
